@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>庄姐，我错了 🙇‍♂️</title>
+    <style>
+        :root {
+            --pink: #ff6b9d; --pink2: #ff8db5; --pink-light: #fff0f5;
+            --rose: #f06292; --coral: #ff7b7b;
+            --white: #fff; --card: #fffef9; --text: #4a3040;
+            --dim: #9b7b8a; --gold: #f5a623; --radius: 20px;
+            --shadow: 0 4px 20px rgba(255,107,157,0.12);
+            --max-w: 640px; --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+        body{
+            font-family:var(--font);background:linear-gradient(180deg,#fff0f5 0%,#ffe8f0 30%,#fff5f5 70%,#fff0f5 100%);
+            color:var(--text);line-height:1.75;-webkit-font-smoothing:antialiased;
+            min-height:100vh;overflow-x:hidden;
+        }
+        body::before{
+            content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+            background:radial-gradient(circle at 20% 20%,rgba(255,107,157,0.06) 0%,transparent 50%),
+                      radial-gradient(circle at 80% 60%,rgba(255,141,181,0.05) 0%,transparent 50%);
+        }
+
+        /* 浮动爱心背景 */
+        .floating-hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
+        .float-heart{position:absolute;animation:floatUp var(--dur) ease-in infinite;opacity:0.4;font-size:var(--size)}
+        @keyframes floatUp{
+            0%{transform:translateY(105vh) rotate(0deg);opacity:0}
+            10%{opacity:0.4}
+            90%{opacity:0.4}
+            100%{transform:translateY(-10vh) rotate(var(--rot));opacity:0}
+        }
+
+        .main{position:relative;z-index:1;max-width:var(--max-w);margin:0 auto;padding:12px 16px 60px}
+
+        /* 顶部导航 */
+        .topbar{
+            text-align:center;padding:20px 0 8px;
+        }
+        .topbar .cry-face{font-size:3rem;animation:cryBounce 1.5s ease-in-out infinite}
+        @keyframes cryBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .topbar h1{font-size:1.8rem;font-weight:900;letter-spacing:0.04em;color:var(--pink);margin:4px 0}
+        .topbar .sub{font-size:0.9rem;color:var(--dim)}
+
+        /* 消气进度条 */
+        .anger-bar-wrap{
+            background:var(--white);border-radius:var(--radius);padding:16px 18px;
+            box-shadow:var(--shadow);margin:16px 0;text-align:center;
+            border:2px solid #ffe0ec;
+        }
+        .anger-bar-wrap .anger-label{font-size:0.85rem;color:var(--dim);margin-bottom:6px}
+        .anger-bar-outer{height:14px;background:#ffe8f0;border-radius:7px;overflow:hidden;margin:6px 0}
+        .anger-bar-inner{height:100%;border-radius:7px;background:linear-gradient(90deg,#ff4444,#ff6b6b,#ff9a76,#ffb347,#4ecb71);transition:width 0.6s cubic-bezier(0.22,1,0.36,1)}
+        .anger-bar-wrap .anger-num{font-size:1.1rem;font-weight:800;color:var(--pink)}
+        .anger-bar-wrap .anger-msg{font-size:0.8rem;color:var(--dim);margin-top:2px}
+
+        /* 卡片 */
+        .card{
+            background:var(--card);border-radius:var(--radius);padding:20px 18px;
+            box-shadow:var(--shadow);margin:14px 0;
+            border:1px solid #ffe8ec;position:relative;overflow:hidden;
+        }
+
+        /* 实时计时器 */
+        .timer-card{text-align:center}
+        .timer-card .timer-big{font-size:2rem;font-weight:900;color:var(--pink);letter-spacing:0.03em}
+        .timer-card .timer-label{font-size:0.85rem;color:var(--dim)}
+
+        /* 罪状清单 */
+        .crime-list{list-style:none}
+        .crime-list li{
+            padding:12px 14px;margin:6px 0;border-radius:14px;
+            background:#fff;border:1px solid #ffe0ec;
+            display:flex;align-items:center;gap:10px;
+            transition:all 0.3s;cursor:pointer;
+        }
+        .crime-list li.checked{background:#f0ffe0;border-color:#c8e6c9;text-decoration:line-through;color:#999}
+        .crime-list li .crime-box{
+            width:22px;height:22px;border-radius:6px;border:2px solid #ddd;
+            flex-shrink:0;display:flex;align-items:center;justify-content:center;
+            transition:all 0.3s;font-size:0.8rem;
+        }
+        .crime-list li.checked .crime-box{background:#4ecb71;border-color:#4ecb71;color:#fff}
+        .crime-list li .crime-text{flex:1;font-size:0.92rem}
+
+        /* 按钮 */
+        .btn{
+            display:inline-flex;align-items:center;gap:6px;
+            padding:12px 22px;border-radius:50px;font-weight:700;font-size:0.9rem;
+            border:none;cursor:pointer;transition:all 0.28s cubic-bezier(0.175,0.885,0.32,1.275);
+            letter-spacing:0.03em;text-decoration:none;
+            -webkit-tap-highlight-color:transparent;
+            user-select:none;
+        }
+        .btn:active{transform:scale(0.95)}
+        .btn-pink{background:linear-gradient(135deg,#ff6b9d,#ff8db5);color:#fff;box-shadow:0 6px 20px rgba(255,107,157,0.3)}
+        .btn-pink:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,107,157,0.45)}
+        .btn-outline{background:#fff;border:2px solid #ff6b9d;color:#ff6b9d}
+        .btn-outline:hover{background:#fff5f8}
+        .btn-gold{background:linear-gradient(135deg,#f5a623,#f7c948);color:#fff;box-shadow:0 6px 20px rgba(245,166,35,0.3)}
+        .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(245,166,35,0.45)}
+
+        .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+
+        /* 彩虹屁气泡 */
+        .compliment-bubble{
+            background:linear-gradient(135deg,#fff0f5,#ffe8f0);
+            border-radius:20px 20px 20px 4px;padding:16px 20px;
+            margin:12px 0;font-size:1rem;color:var(--pink);
+            font-weight:600;text-align:center;animation:popIn 0.5s ease-out;
+            border:1px solid #ffe0ec;min-height:60px;display:flex;align-items:center;justify-content:center;
+        }
+        @keyframes popIn{0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1}}
+
+        /* 处罚转盘 */
+        .wheel-container{text-align:center;position:relative;margin:10px 0}
+        .wheel-pointer{font-size:2rem;animation:pointerBounce 0.8s ease-in-out infinite;position:relative;z-index:2}
+        @keyframes pointerBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+        .wheel-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+        .wheel-opt{
+            padding:10px 16px;border-radius:50px;font-weight:700;font-size:0.85rem;
+            background:#fff;border:2px solid #ffe0ec;color:var(--text);
+            transition:all 0.3s;cursor:pointer;
+        }
+        .wheel-opt.spinning{border-color:var(--pink);color:var(--pink);background:#fff0f5;animation:spinFlash 0.15s ease-in-out infinite}
+        .wheel-opt.selected{border-color:var(--gold);color:var(--gold);background:#fffbf0;transform:scale(1.1);box-shadow:0 6px 20px rgba(245,166,35,0.3)}
+        @keyframes spinFlash{0%,100%{background:#fff0f5}50%{background:#ffe0ec}}
+        .wheel-result{font-size:1.2rem;font-weight:800;color:var(--pink);margin-top:10px;animation:popIn 0.5s ease-out}
+
+        /* 保证书 */
+        .guarantee{
+            background:linear-gradient(135deg,#fffef5,#fff8e8);
+            border:3px double #f0c040;border-radius:var(--radius);
+            padding:24px 20px;text-align:center;position:relative;
+        }
+        .guarantee .seal{
+            position:absolute;top:12px;right:16px;
+            width:64px;height:64px;border:3px solid #e74c3c;border-radius:50%;
+            color:#e74c3c;font-weight:900;font-size:0.65rem;
+            display:flex;align-items:center;justify-content:center;
+            transform:rotate(-15deg);opacity:0.7;line-height:1.3;
+            animation:sealPulse 2s ease-in-out infinite;
+        }
+        @keyframes sealPulse{0%,100%{transform:rotate(-15deg) scale(1)}50%{transform:rotate(-15deg) scale(1.06)}}
+        .guarantee .sign-area{
+            display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;
+        }
+        .guarantee .sign-box{
+            padding:8px 20px;border:2px dashed #ccc;border-radius:12px;
+            background:#fff;color:var(--pink);font-weight:800;font-size:1rem;
+            cursor:pointer;transition:all 0.3s;
+        }
+        .guarantee .sign-box.signed{background:#4ecb71;color:#fff;border-color:#4ecb71}
+
+        /* toast */
+        .toast{
+            position:fixed;top:20px;left:50%;transform:translateX(-50%);
+            background:rgba(0,0,0,0.82);color:#fff;padding:12px 26px;
+            border-radius:50px;font-weight:600;font-size:0.88rem;
+            z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.35s;
+            white-space:nowrap;
+        }
+        .toast.show{opacity:1}
+
+        /* 遮罩 */
+        .overlay{
+            display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+            z-index:998;align-items:center;justify-content:center;
+        }
+        .overlay.show{display:flex}
+        .overlay .modal{
+            background:#fff;border-radius:var(--radius);padding:28px 22px;
+            text-align:center;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+            animation:popIn 0.4s ease-out;
+        }
+
+        /* 朋友求情 */
+        .friend-msg{
+            background:#fff;border-radius:14px;padding:14px;
+            margin:8px 0;border-left:4px solid var(--pink);
+            font-size:0.9rem;color:var(--dim);
+        }
+
+        /* 响应式 */
+        @media(max-width:420px){
+            .topbar h1{font-size:1.5rem}
+            .timer-card .timer-big{font-size:1.5rem}
+            .btn{padding:10px 16px;font-size:0.82rem}
+            .card{padding:16px 12px}
+            .guarantee{padding:18px 14px}
+            .guarantee .seal{width:48px;height:48px;font-size:0.55rem;top:8px;right:8px}
+        }
+    </style>
+</head>
+<body>
+
+<!-- 浮动爱心 -->
+<div class="floating-hearts" id="heartsBg"></div>
+
+<!-- 主容器 -->
+<div class="main">
+
+    <!-- 🙇 顶部 -->
+    <div class="topbar">
+        <div class="cry-face">🥺</div>
+        <h1>庄姐，我错了</h1>
+        <p class="sub">—— 连鑫 携全体被拉黑的朋友 敬上</p>
+    </div>
+
+    <!-- 💔 消气进度条 -->
+    <div class="anger-bar-wrap" id="angerCard">
+        <div class="anger-label">😤 庄姐当前怒气值</div>
+        <div class="anger-bar-outer"><div class="anger-bar-inner" id="angerBar" style="width:95%"></div></div>
+        <div class="anger-num" id="angerNum">95%</div>
+        <div class="anger-msg" id="angerMsg">气到冒烟 🔥 —— 快用下面的互动哄她！</div>
+    </div>
+
+    <!-- ⏱ 实时悔过计时 -->
+    <div class="card timer-card">
+        <p style="color:var(--dim);font-size:0.85rem;">⏱ 庄姐已经生气了</p>
+        <div class="timer-big" id="timerDisplay">计算中...</div>
+        <p style="font-size:0.78rem;color:var(--dim);">连鑫已经深刻反省了这么久</p>
+    </div>
+
+    <!-- 📋 罪状清单 -->
+    <div class="card">
+        <h3 style="text-align:center;margin-bottom:10px;">📋 连鑫的罪状清单</h3>
+        <p style="text-align:center;font-size:0.82rem;color:var(--dim);margin-bottom:6px;">请庄姐逐条审阅，点击打勾代表"已认罪"</p>
+        <ul class="crime-list" id="crimeList">
+            <li onclick="toggleCrime(this)"><span class="crime-box">✓</span><span class="crime-text">和朋友喝酒聊天太晚回家，没有及时报备</span></li>
+            <li onclick="toggleCrime(this)"><span class="crime-box">✓</span><span class="crime-text">让庄姐担心了，这是最大的罪过</span></li>
+            <li onclick="toggleCrime(this)"><span class="crime-box">✓</span><span class="crime-text">害得庄姐生气到拉黑，罪加一等</span></li>
+            <li onclick="toggleCrime(this)"><span class="crime-box">✓</span><span class="crime-text">连累了无辜的朋友们也被拉黑</span></li>
+            <li onclick="toggleCrime(this)"><span class="crime-box">✓</span><span class="crime-text">没有第一时间写检讨书（现在补上了）</span></li>
+        </ul>
+        <p style="text-align:center;font-size:0.75rem;color:var(--dim);margin-top:4px;" id="crimeCount">已认罪：0/5</p>
+    </div>
+
+    <!-- 🌈 彩虹屁生成器 -->
+    <div class="card" style="text-align:center;">
+        <h3 style="margin-bottom:6px;">🌈 彩虹屁生成器</h3>
+        <p style="font-size:0.82rem;color:var(--dim);margin-bottom:8px;">每点一次，生成一条夸庄姐的话</p>
+        <div class="compliment-bubble" id="complimentBox">点下面的按钮，开始夸庄姐 ✨</div>
+        <div class="btn-row">
+            <button class="btn btn-pink" onclick="genCompliment()">💖 生成彩虹屁</button>
+            <button class="btn btn-outline" onclick="genCompliment();genCompliment();genCompliment()">💥 三连夸</button>
+        </div>
+        <p style="font-size:0.72rem;color:var(--dim);margin-top:4px;">已夸 <span id="complimentCount">0</span> 次</p>
+    </div>
+
+    <!-- 🎡 处罚转盘 -->
+    <div class="card" style="text-align:center;">
+        <h3 style="margin-bottom:2px;">🎡 庄姐处罚转盘</h3>
+        <p style="font-size:0.82rem;color:var(--dim);margin-bottom:4px;">点「开始转」随机抽取连鑫的处罚方式</p>
+        <div class="wheel-pointer">👇</div>
+        <div class="wheel-options" id="wheelOptions">
+            <span class="wheel-opt">🧎 跪榴莲</span>
+            <span class="wheel-opt">📝 手写500字检讨</span>
+            <span class="wheel-opt">🍜 请吃大餐</span>
+            <span class="wheel-opt">🎁 买礼物赔罪</span>
+            <span class="wheel-opt">🏃 跑10公里反省</span>
+            <span class="wheel-opt">📱 上交手机一周</span>
+        </div>
+        <div class="wheel-result" id="wheelResult"></div>
+        <div class="btn-row">
+            <button class="btn btn-gold" onclick="spinWheel()">🎰 开始转</button>
+            <button class="btn btn-outline" onclick="spinWheel()">🔄 不满意？再转一次</button>
+        </div>
+    </div>
+
+    <!-- 📜 保证书 -->
+    <div class="guarantee" id="guarantee">
+        <div class="seal">连鑫<br>画押</div>
+        <h3 style="color:#b8860b;letter-spacing:0.06em;margin-bottom:8px;">📜 保 证 书</h3>
+        <p style="font-size:0.9rem;line-height:2;color:#6b5b3e;">
+            本人<strong style="color:#c0392b;">连鑫</strong>，于即日起郑重保证：<br>
+            ① 以后和朋友外出喝酒，<strong>提前报备、按时回家</strong><br>
+            ② 绝不让庄萍香女士再因晚归而担心生气<br>
+            ③ 如有再犯，<strong>自愿接受一切处罚</strong>，绝无怨言<br>
+            ④ 此保证书<strong>永久有效</strong>，解释权归庄姐所有
+        </p>
+        <div class="sign-area">
+            <span style="color:var(--dim);">保证人：</span>
+            <span class="sign-box" id="signBox" onclick="signGuarantee()">👉 点此签名 👈</span>
+            <span style="color:var(--dim);">审核：</span>
+            <span class="sign-box" id="approveBox" onclick="approveGuarantee()">💖 庄姐盖章 💖</span>
+        </div>
+        <p style="font-size:0.75rem;color:var(--dim);margin-top:6px;" id="guaranteeStatus">等待庄姐审核中...</p>
+    </div>
+
+    <!-- 📸 回忆杀 -->
+    <div class="card" style="text-align:center;">
+        <h3 style="margin-bottom:8px;">📸 庄姐别生气了，看看照片</h3>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <img src="庄/微信图片_20260610201327_100_266.jpg" alt="庄姐" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ff6b9d;box-shadow:0 0 20px rgba(255,107,157,0.3);" loading="lazy">
+            <img src="庄/微信图片_20260610201026_98_266.jpg" alt="合照" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffb8c6;box-shadow:0 0 20px rgba(255,107,157,0.2);" loading="lazy">
+        </div>
+        <p style="font-size:0.82rem;color:var(--dim);margin-top:8px;">福清赵露思 · 庄萍香 · 连鑫的全世界</p>
+    </div>
+
+    <!-- 👥 朋友求情 -->
+    <div class="card">
+        <h3 style="text-align:center;margin-bottom:8px;">👥 被连累的朋友们也来求情了</h3>
+        <div class="friend-msg">🗣️ <strong>朋友A：</strong>庄姐，连鑫他真的知道错了，那天晚上他一直在念叨你，我作证！求庄姐高抬贵手，把我也放出来吧 😭</div>
+        <div class="friend-msg">🗣️ <strong>朋友B：</strong>嫂子，我冤枉啊！我只是陪他喝了两杯，结果微信就没了。嫂子你最通情达理了，求解除拉黑 🙏</div>
+        <div class="friend-msg">🗣️ <strong>朋友C：</strong>庄姐，我啥也没干就被拉黑了...连鑫你赶紧把你女朋友哄好！庄姐，他是真心的，再给他一次机会吧！</div>
+    </div>
+
+    <!-- 🔓 求拉白 -->
+    <div class="card" style="text-align:center;">
+        <h3 style="margin-bottom:8px;">🔓 最后的请求</h3>
+        <p style="font-size:0.95rem;color:var(--dim);line-height:1.8;margin-bottom:12px;">
+            庄姐，千错万错都是连鑫的错。<br>
+            你生气是应该的，拉黑也是连鑫活该。<br>
+            但求你看在这个<strong style="color:var(--pink);">写了上千行代码的赔罪网页</strong>份上——<br>
+            <strong style="color:#c0392b;font-size:1.1rem;">消消气，把连鑫和朋友们拉回来吧</strong> 🙏
+        </p>
+        <div class="btn-row">
+            <button class="btn btn-pink" onclick="bigApology()" style="font-size:1.1rem;padding:16px 32px;">
+                🙇‍♂️ 庄姐原谅我！🙇‍♂️
+            </button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+            <button class="btn btn-outline" onclick="genCompliment()" style="font-size:0.8rem;">💖 再夸一句</button>
+            <button class="btn btn-outline" onclick="reduceAnger(5)" style="font-size:0.8rem;">😢 我知道错了</button>
+            <button class="btn btn-outline" onclick="sharePage()" style="font-size:0.8rem;">📤 发给庄姐</button>
+        </div>
+    </div>
+
+    <p style="text-align:center;color:var(--dim);font-size:0.72rem;margin-top:20px;">
+        🥺 此网页由连鑫亲手编写 · 诚意值 100% · 无 AI 参与（才怪）<br>
+        庄萍香女士专属 · 福清赵露思 · 永久有效
+    </p>
+
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+    /* ================================================================
+       庄姐我错了 · 交互系统
+       ================================================================ */
+
+    let angerLevel = 95;
+    let complimentTotal = 0;
+    let crimesChecked = 0;
+    let signed = false, approved = false;
+
+    /* ========== 浮动爱心 ========== */
+    (function spawnHearts(){
+        const container = document.getElementById('heartsBg');
+        const hearts = ['💕','💖','💗','💝','🌸','✨','💐','🩷'];
+        for(let i=0;i<20;i++){
+            const h = document.createElement('span');
+            h.className = 'float-heart';
+            h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+            h.style.left = Math.random()*100+'%';
+            h.style.setProperty('--dur', (Math.random()*8+6)+'s');
+            h.style.setProperty('--size', (Math.random()*1.5+0.8)+'rem');
+            h.style.setProperty('--rot', (Math.random()*60-30)+'deg');
+            h.style.animationDelay = Math.random()*8+'s';
+            container.appendChild(h);
+        }
+    })();
+
+    /* ========== 实时计时器 ========== */
+    // 假设生气时间从昨天晚上10点开始
+    const angerStart = new Date();
+    angerStart.setHours(22,0,0,0);
+    if(angerStart > new Date()) angerStart.setDate(angerStart.getDate()-1);
+
+    function updateTimer(){
+        const now = new Date();
+        const diff = Math.floor((now - angerStart) / 1000);
+        const h = Math.floor(diff/3600);
+        const m = Math.floor((diff%3600)/60);
+        const s = diff%60;
+        document.getElementById('timerDisplay').textContent = h+'小时 '+m+'分 '+s+'秒';
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    /* ========== 消气进度条 ========== */
+    function reduceAnger(amount){
+        angerLevel = Math.max(0, angerLevel - amount);
+        updateAngerUI();
+        if(amount >= 3) spawnClickParticles();
+    }
+
+    function updateAngerUI(){
+        const bar = document.getElementById('angerBar');
+        const num = document.getElementById('angerNum');
+        const msg = document.getElementById('angerMsg');
+        bar.style.width = angerLevel + '%';
+        num.textContent = angerLevel + '%';
+
+        let color, emoji, text;
+        if(angerLevel >= 80){color='#ff4444';emoji='😤';text='气到冒烟 —— 快用下面的互动哄她！'}
+        else if(angerLevel >= 50){color='#ff9a76';emoji='😒';text='还在生气，但有一点动摇了...'}
+        else if(angerLevel >= 25){color='#ffb347';emoji='🙂';text='气消了大半，再哄哄就好了~'}
+        else if(angerLevel > 0){color='#4ecb71';emoji='😊';text='快消气了！庄姐嘴角微微上扬'}
+        else{color='#4ecb71';emoji='🥰';text='庄姐原谅你了！！！快把她拉回来！'}
+
+        num.style.color = color;
+        msg.innerHTML = emoji + ' ' + text;
+    }
+
+    /* ========== 罪状清单 ========== */
+    function toggleCrime(li){
+        li.classList.toggle('checked');
+        crimesChecked = document.querySelectorAll('.crime-list li.checked').length;
+        document.getElementById('crimeCount').textContent = '已认罪：'+crimesChecked+'/5';
+        if(li.classList.contains('checked')){
+            reduceAnger(3);
+            toast('✅ 认罪一条，怒气 -3%');
+        } else {
+            angerLevel = Math.min(100, angerLevel + 3);
+            updateAngerUI();
+            toast('😅 撤回认罪，怒气 +3%');
+        }
+        if(crimesChecked === 5){
+            reduceAnger(10);
+            toast('🎉 全部认罪！庄姐怒气额外 -10%！');
+        }
+    }
+    // 初始化：第一条默认已勾选
+    document.querySelectorAll('.crime-list li').forEach((li,i)=>{
+        if(i===0||i===1){li.classList.add('checked');crimesChecked++;}
+    });
+    document.getElementById('crimeCount').textContent = '已认罪：'+crimesChecked+'/5';
+
+    /* ========== 彩虹屁生成器 ========== */
+    const compliments = [
+        '庄姐今天的发型比昨天更好看了（虽然没看到但我知道一定是）✨',
+        '庄萍香，福清赵露思，连鑫眼中的人类颜值天花板 💖',
+        '庄姐生气都这么可爱，这让连鑫怎么不爱你 🌸',
+        '全福清最漂亮的女人，没有之一，不接受反驳 👑',
+        '庄姐的气质，是连鑫见过最独一无二的 💝',
+        '连鑫上辈子一定拯救了银河系，这辈子才能遇到庄姐 🌟',
+        '庄姐的笑容，比连鑫见过的任何风景都美 🥰',
+        '福清因庄姐而闻名，连鑫因庄姐而完整 💗',
+        '庄姐大人大量，美貌与智慧并存，生气也优雅 🦋',
+        '全世界都可以不理解连鑫，但庄姐不行——因为你是他的全世界 🌍',
+        '庄姐的美，是那种让连鑫心甘情愿写代码哄你的美 💻💖',
+        '福清赵露思的称号不是白叫的，颜值演技双在线 🎬',
+        '庄姐一出现，连鑫的所有烦恼都消失，只剩一个：怎么让你更开心 💐',
+        '如果生气能消耗热量，庄姐早就瘦成闪电了——但你已经够完美了 ⚡',
+        '连鑫的朋友们一致认为：庄姐是最值得被哄的女朋友 🏆',
+    ];
+
+    function genCompliment(){
+        const box = document.getElementById('complimentBox');
+        const idx = Math.floor(Math.random() * compliments.length);
+        box.textContent = compliments[idx];
+        box.style.animation = 'none';
+        box.offsetHeight;
+        box.style.animation = 'popIn 0.5s ease-out';
+        complimentTotal++;
+        document.getElementById('complimentCount').textContent = complimentTotal;
+        reduceAnger(2);
+        if(complimentTotal % 10 === 0){
+            toast('💖 已夸 '+complimentTotal+' 次！庄姐心软中...');
+            reduceAnger(5);
+        }
+    }
+
+    /* ========== 处罚转盘 ========== */
+    let wheelSpinning = false;
+    function spinWheel(){
+        if(wheelSpinning) return;
+        wheelSpinning = true;
+        const opts = document.querySelectorAll('#wheelOptions .wheel-opt');
+        opts.forEach(o=>o.classList.remove('selected'));
+
+        // 快速高亮循环
+        let count = 0;
+        const maxCount = 15 + Math.floor(Math.random()*10);
+        let delay = 80;
+        const resultIdx = Math.floor(Math.random() * opts.length);
+
+        function highlight(){
+            if(count >= maxCount){
+                // 停止
+                opts.forEach(o=>o.classList.remove('spinning'));
+                opts[resultIdx].classList.add('selected');
+                const punishment = opts[resultIdx].textContent.trim();
+                document.getElementById('wheelResult').textContent = '🎯 庄姐，就罚他：' + punishment + '！';
+                wheelSpinning = false;
+                reduceAnger(8);
+                toast('🎰 转到了：'+punishment+'，怒气 -8%');
+                return;
+            }
+            opts.forEach(o=>o.classList.remove('spinning'));
+            const current = opts[count % opts.length];
+            current.classList.add('spinning');
+            count++;
+            if(count > maxCount - 8) delay += 60;
+            setTimeout(highlight, delay);
+        }
+        highlight();
+    }
+
+    /* ========== 保证书 ========== */
+    function signGuarantee(){
+        const box = document.getElementById('signBox');
+        if(!signed){
+            box.textContent = '✅ 连鑫（已签）';
+            box.classList.add('signed');
+            signed = true;
+            reduceAnger(10);
+            toast('✍️ 保证书已签署！怒气 -10%');
+            checkGuarantee();
+        }
+    }
+    function approveGuarantee(){
+        const box = document.getElementById('approveBox');
+        if(!approved){
+            box.textContent = '✅ 庄萍香（已盖章）';
+            box.classList.add('signed');
+            approved = true;
+            reduceAnger(20);
+            toast('💖 庄姐盖章通过！怒气 -20%！');
+            checkGuarantee();
+        }
+    }
+    function checkGuarantee(){
+        if(signed && approved){
+            document.getElementById('guaranteeStatus').textContent = '🎉 保证书生效！庄姐已盖章，连鑫必须遵守！';
+            reduceAnger(10);
+        } else if(signed){
+            document.getElementById('guaranteeStatus').textContent = '⏳ 连鑫已签，等待庄姐盖章审核...';
+        }
+    }
+
+    /* ========== 终极道歉 ========== */
+    function bigApology(){
+        reduceAnger(15);
+        // 粒子爆炸
+        for(let i=0;i<30;i++){
+            setTimeout(()=>spawnClickParticles(), i*50);
+        }
+        toast('🙇‍♂️ 庄姐！连鑫知道错了！求原谅！！！');
+        // 震动效果
+        document.body.style.transform = 'translateX(3px)';
+        setTimeout(()=>document.body.style.transform='translateX(-3px)',50);
+        setTimeout(()=>document.body.style.transform='translateX(2px)',100);
+        setTimeout(()=>document.body.style.transform='translateX(-1px)',150);
+        setTimeout(()=>document.body.style.transform='',200);
+    }
+
+    /* ========== 分享 ========== */
+    function sharePage(){
+        if(navigator.share){
+            navigator.share({title:'庄姐，我错了 🙇‍♂️',url:window.location.href})
+                .catch(()=>{});
+        } else {
+            navigator.clipboard.writeText(window.location.href).then(()=>{
+                toast('📤 链接已复制！发给庄姐吧~');
+            });
+        }
+    }
+
+    /* ========== 粒子效果 ========== */
+    function spawnClickParticles(){
+        const emojis = ['💖','🌸','✨','💕','💗','🩷','💝','😢','🙏','🥺'];
+        for(let i=0;i<6;i++){
+            const p=document.createElement('div');
+            p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+            p.style.cssText='position:fixed;pointer-events:none;z-index:99999;font-size:1.2rem;left:'+(window.innerWidth/2+Math.random()*60-30)+'px;top:'+(window.innerHeight/2+Math.random()*60-30)+'px;transition:all 0.7s ease-out;opacity:1;';
+            document.body.appendChild(p);
+            requestAnimationFrame(()=>{
+                p.style.transform='translate('+(Math.random()-0.5)*180+'px,'+(Math.random()-0.5)*180+'px) scale(0)';
+                p.style.opacity='0';
+            });
+            setTimeout(()=>p.remove(),750);
+        }
+    }
+
+    /* ========== 随机粒子（每15秒） ========== */
+    setInterval(()=>{
+        if(Math.random()<0.5) spawnClickParticles();
+    },15000);
+
+    /* ========== 模态弹窗 ========== */
+    function showModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modalOverlay').classList.add('show')}
+    function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
+
+    /* ========== Toast ========== */
+    function toast(m){
+        const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+        clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),2200);
+    }
+
+    /* ========== 初始化恢复之前互动过的状态 ========== */
+    updateAngerUI();
+
+    /* ========== Console ========== */
+    console.log('%c🥺 庄姐，我错了 —— 连鑫敬上','font-size:20px;color:#ff6b9d;font-weight:bold;');
+    console.log('%c如果你看到这个，帮忙转发给庄萍香女士，连鑫感激不尽 🙏','font-size:12px;color:#888;');
+    console.log('%c微信：lxzpxlx | 庄姐抖音：X_x000555','font-size:11px;color:#aaa;');
+</script>
+</body>
+</html>
